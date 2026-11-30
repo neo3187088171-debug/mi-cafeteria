@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#14532d">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Cafetería">
+  <title>Mi Cafetería</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icono-192.png">
+  <link rel="apple-touch-icon" href="icono-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <p id="cab-etiqueta">Te cobrarán este mes</p>
+    <p id="cab-total">$0</p>
+    <p id="cab-detalle"></p>
+  </header>
+
+  <p id="aviso-respaldo" class="aviso" hidden>
+    Hace más de 7 días que no guardas respaldo.
+    <button type="button" id="aviso-boton">Respaldar</button>
+  </p>
+
+  <main>
+    <section id="vista-hoy">
+      <div class="controles">
+        <label>Fecha <input type="date" id="fecha"></label>
+        <div class="paso">
+          <span>Cantidad</span>
+          <button type="button" id="menos" aria-label="Menos">−</button>
+          <output id="cantidad">1</output>
+          <button type="button" id="mas" aria-label="Más">+</button>
+        </div>
+      </div>
+      <p id="nota-fecha" class="aviso" hidden></p>
+      <div id="botones" class="rejilla"></div>
+      <h2 id="titulo-dia">Pedido de hoy</h2>
+      <ul id="lista-dia" class="lista"></ul>
+    </section>
+
+    <section id="vista-mes" hidden>
+      <div class="navegar">
+        <button type="button" id="mes-antes" aria-label="Mes anterior">‹</button>
+        <div>
+          <h2 id="mes-titulo"></h2>
+          <p id="mes-rango" class="suave"></p>
+        </div>
+        <button type="button" id="mes-despues" aria-label="Mes siguiente">›</button>
+      </div>
+      <p id="mes-total" class="grande"></p>
+      <p id="mes-incompleto" class="aviso" hidden>Mes incompleto: faltan compras por registrar.</p>
+
+      <div class="tarjeta">
+        <h3>Cobro de nómina</h3>
+        <form id="form-cobro">
+          <label>¿Cuánto te descontaron?
+            <input type="text" id="cobro" inputmode="numeric" placeholder="Ej: 250000" autocomplete="off">
+          </label>
+          <button type="submit">Guardar</button>
+        </form>
+        <p id="cobro-resultado"></p>
+        <label class="casilla"><input type="checkbox" id="incompleto"> A este mes le faltan compras</label>
+      </div>
+
+      <h3>Por producto</h3>
+      <ul id="resumen" class="lista"></ul>
+      <h3>Día por día</h3>
+      <div id="dias"></div>
+      <button type="button" id="csv" class="ancho">Exportar este mes a Excel</button>
+    </section>
+
+    <section id="vista-productos" hidden>
+      <button type="button" id="nuevo-producto" class="ancho principal">+ Nuevo producto</button>
+      <ul id="lista-productos" class="lista"></ul>
+    </section>
+
+    <section id="vista-respaldo" hidden>
+      <div class="tarjeta">
+        <h3>Guardar respaldo</h3>
+        <p>Tus compras viven solo en este celular. Guarda una copia en Drive o envíatela.</p>
+        <p id="ultimo-respaldo" class="suave"></p>
+        <button type="button" id="exportar" class="ancho principal">Guardar respaldo</button>
+      </div>
+      <div class="tarjeta">
+        <h3>Importar</h3>
+        <p>Carga tu historial o un respaldo anterior.</p>
+        <input type="file" id="archivo" accept=".json,application/json">
+      </div>
+    </section>
+  </main>
+
+  <div id="mensaje" role="status" hidden>
+    <span id="mensaje-texto"></span>
+    <button type="button" id="deshacer">Deshacer</button>
+  </div>
+
+  <nav>
+    <button type="button" data-vista="hoy" class="activa">Pedir</button>
+    <button type="button" data-vista="mes">Mes</button>
+    <button type="button" data-vista="productos">Productos</button>
+    <button type="button" data-vista="respaldo">Respaldo</button>
+  </nav>
+
+  <dialog id="dlg-compra">
+    <form id="form-compra">
+      <h3 id="compra-nombre"></h3>
+      <label>Fecha <input type="date" id="compra-fecha" required></label>
+      <label>Cantidad <input type="number" id="compra-cantidad" min="1" max="99" step="1" required></label>
+      <label>Valor unitario <input type="number" id="compra-precio" min="0" max="10000000" step="1" required></label>
+      <div class="acciones">
+        <button type="button" id="compra-borrar" class="peligro">Borrar</button>
+        <button type="button" data-cerrar>Cancelar</button>
+        <button type="submit" class="principal">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-producto">
+    <form id="form-producto">
+      <h3 id="producto-titulo"></h3>
+      <label>Nombre <input type="text" id="producto-nombre" maxlength="80" required></label>
+      <label>Precio <input type="number" id="producto-precio" min="0" max="10000000" step="1" required></label>
+      <label class="casilla"><input type="checkbox" id="producto-activo"> Mostrar en la pantalla de pedir</label>
+      <p class="suave">Un precio nuevo solo aplica a las compras que registres de ahora en adelante.</p>
+      <div class="acciones">
+        <button type="button" data-cerrar>Cancelar</button>
+        <button type="submit" class="principal">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-importar">
+    <h3>Importar archivo</h3>
+    <p id="importar-detalle"></p>
+    <div class="acciones columna">
+      <button type="button" id="importar-combinar" class="principal">Agregar lo que falte</button>
+      <button type="button" id="importar-reemplazar" class="peligro">Reemplazar todo</button>
+      <button type="button" data-cerrar>Cancelar</button>
+    </div>
+  </dialog>
+
+  <script src="logica.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
